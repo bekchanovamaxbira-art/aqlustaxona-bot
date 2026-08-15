@@ -37,10 +37,18 @@ jobs:
           cache: pip
 
       - name: Kutubxonalarni o'rnatish
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - name: ffmpeg tekshirish
-        run: ffmpeg -version | head -1 || sudo apt-get install -y ffmpeg
+      - name: ffmpeg tekshirish va o'rnatish
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -version | head -1
+          else
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
 
       - name: Postni yaratish va chiqarish
         env:
@@ -50,29 +58,43 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+
           GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-2.5-flash' }}
           GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image' }}
           ELEVENLABS_MODEL: ${{ vars.ELEVENLABS_MODEL || 'eleven_v3' }}
+
           PUBLISH_TIME: ${{ vars.PUBLISH_TIME || '19:45' }}
           PREVIEW_LEAD_MINUTES: ${{ vars.PREVIEW_LEAD_MINUTES || '10' }}
           TIMEZONE: "Asia/Tashkent"
+
           RUBRIC: ${{ vars.RUBRIC || 'Claude maslahatlar' }}
           MAX_REDO: ${{ vars.MAX_REDO || '5' }}
           DRY_RUN: ${{ vars.DRY_RUN || '0' }}
+
         run: |
           ARGS=""
-          if [ "${{ github.event.inputs.run_now }}" = "true" ]; then ARGS="$ARGS --now"; fi
-          if [ "${{ github.event.inputs.preview_only }}" = "true" ]; then ARGS="$ARGS --preview-only"; fi
-          python src/main.py $ARGS
+
+          if [ "${{ github.event.inputs.run_now }}" = "true" ]; then
+            ARGS="$ARGS --now"
+          fi
+
+          if [ "${{ github.event.inputs.preview_only }}" = "true" ]; then
+            ARGS="$ARGS --preview-only"
+          fi
+
+          echo "Ishga tushirilmoqda: python main.py $ARGS"
+          python main.py $ARGS
 
       - name: Tarixni saqlash
         if: always()
         run: |
-          if [ -n "$(git status --porcelain data/history.json)" ]; then
+          if [ -f "history.json" ] && [ -n "$(git status --porcelain history.json)" ]; then
             git config user.name "aqlustaxona-bot"
             git config user.email "bot@users.noreply.github.com"
-            git add data/history.json
+
+            git add history.json
             git commit -m "chore: post tarixi yangilandi $(date -u +%Y-%m-%d)"
+
             git pull --rebase --autostash || true
             git push
           else
@@ -84,6 +106,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-artifacts
-          path: build/
+          path: |
+            build/
+            *.log
           retention-days: 5
           if-no-files-found: ignore
