@@ -1,3 +1,13 @@
+# AQLUSTAXONA — Serverless Multi-Agent Educational Publishing Bot
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](requirements.txt)
+[![GitHub Actions](https://img.shields.io/badge/Automation-GitHub%20Actions-2088FF.svg)](.github/workflows/daily_post.yml)
+
+An open-source, zero-server 6-stage AI agent pipeline running natively on **GitHub Actions** to discover topics, draft educational posts, synthesize illustrations and voice audio, perform automated QA verification, and deliver admin human-in-the-loop (HITL) previews via Telegram before publishing — built to support Uzbek-language AI and developer education communities without paid cloud infrastructure.
+
+---
+
 # AQLUSTAXONA — avtomatik post boti
 
 "Claude maslahatlar" rubrikasi uchun kunlik Telegram post: mavzu qidiruvi →
